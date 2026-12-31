@@ -82,7 +82,62 @@ function header(title,desc){return `<h2>${title}</h2><p class="hint">${desc}</p>
 function choices(item){return shuffle([item,...shuffle(vocab.filter(v=>v.w!==item.w)).slice(0,3)])}
 function quiz(){let item=deck[index%deck.length];$("game").innerHTML=header("🗺️ Word Quiz｜單字選擇","Choose the correct word. 選出正確的英文單字。")+`<div class="question">${item.e}　${item.c}</div><div class="choices">${choices(item).map(v=>`<button class="choice" data-word="${v.w}">${v.w}</button>`).join("")}</div><div class="feedback" id="feedback"></div><div class="actionrow"><button class="primary" id="next" disabled>Next 下一題 ➜</button></div>`;bindAnswer(item);$("next").onclick=()=>{index++;render()}}
 function bindAnswer(item){document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{if(answer!==null)return;answer=b.dataset.word;let ok=answer===item.w;$("feedback").textContent=ok?"🎉 Correct! 答對了！":"💡 Try again! 正確答案："+item.w; b.classList.add(ok?"correct":"wrong");if(ok){state.points+=10;state.stars+=1;state.done+=1;save()}$("next").disabled=false;document.querySelectorAll(".choice").forEach(x=>x.disabled=true);answer=null})}
-function match(){let items=deck.slice(index%deck.length,index%deck.length+4);if(items.length<4)items=shuffle(vocab).slice(0,4);$("game").innerHTML=header("🧩 Picture Match｜看圖配對","Match the picture with the English word. 看圖選出英文。")+`<div class="cardgrid">${items.map(v=>`<div class="tile"><span class="emoji">${v.e}</span><div>${v.c}</div><button class="choice" data-word="${v.w}">Choose 選擇</button><div class="small">${v.w}</div></div>`).join("")}</div><div class="feedback" id="feedback">Find the word! 找找看！</div><div class="actionrow"><button class="primary" id="next">Next set 下一組 ➜</button></div>`;document.querySelectorAll(".tile button").forEach(b=>b.onclick=()=>{let t=b.closest(".tile"),w=b.dataset.word;if(t.dataset.checked)return;t.dataset.checked="yes";b.disabled=true;b.textContent=w===t.querySelector(".small").textContent?"⭐ Correct!":"Try again";if(w===t.querySelector(".small").textContent){state.points+=10;state.stars++;state.done++;save()}else b.classList.add("wrong")});$("next").onclick=()=>{index+=4;render()}}
+function match(/* Replace the existing match() function with this version.
+   It uses the health-problem vocabulary already in your game. */
+let healthDeck = shuffle(vocab.filter(v => v.cat === "Seeing a Doctor"));
+let healthIndex = 0;
+
+function match() {
+  const item = healthDeck[healthIndex % healthDeck.length];
+  const options = shuffle([
+    item,
+    ...shuffle(healthDeck.filter(v => v.w !== item.w)).slice(0, 3)
+  ]);
+
+  $("game").innerHTML =
+    header("🧩 Picture Match｜看圖選答案", "Look at the picture. What is wrong? 看圖選出正確答案。") +
+    `<div class="tile" style="max-width:520px;margin:12px auto 18px;padding:24px">
+       <span class="emoji" style="font-size:100px">${item.e}</span>
+       <div class="question" style="margin:12px 0">What's wrong?</div>
+       <p class="hint" style="text-align:center;margin:0">他／她怎麼了？</p>
+     </div>
+     <div class="choices">
+       ${options.map(v => `<button class="choice" data-word="${v.w}">${v.w}</button>`).join("")}
+     </div>
+     <div class="feedback" id="feedback" aria-live="polite">Choose the correct answer! 選出正確答案！</div>
+     <div class="actionrow">
+       <button class="primary" id="next" disabled>Next 下一題 ➜</button>
+     </div>`;
+
+  let completed = false;
+  document.querySelectorAll(".choice").forEach(button => {
+    button.onclick = () => {
+      if (completed) return;
+      const correct = button.dataset.word === item.w;
+      if (correct) {
+        completed = true;
+        button.classList.add("correct");
+        $("feedback").textContent = "🎉 Excellent! Correct! 答對了！";
+        state.points += 10;
+        state.stars += 1;
+        state.done += 1;
+        save();
+        document.querySelectorAll(".choice").forEach(b => b.disabled = true);
+        $("next").disabled = false;
+      } else {
+        button.classList.add("wrong");
+        button.disabled = true;
+        $("feedback").textContent = "💡 Try again! 再試一次！";
+      }
+    };
+  });
+
+  $("next").onclick = () => {
+    healthIndex++;
+    render();
+  };
+}
+){}}
 function sentence(){let item=deck[index%deck.length];let words=shuffle(item.s.replace(/[.]/g,"").split(" "));selected=[];$("game").innerHTML=header("🧱 Sentence Builder｜句子拼拼樂","Tap the words in order. 按順序點選單字，組成句子。")+`<div class="question">${item.e}　${item.c}</div><div class="sentence" id="sentence">Your sentence will appear here. 句子會出現在這裡</div><div class="wordbank">${words.map((w,i)=>`<button class="word" data-i="${i}" data-word="${w}">${w}</button>`).join("")}</div><div class="feedback" id="feedback"></div><div class="actionrow"><button class="secondary" id="clear">Clear 清除</button><button class="primary" id="check">Check 檢查</button><button class="primary" id="next">Next 下一題 ➜</button></div>`;document.querySelectorAll(".word").forEach(b=>b.onclick=()=>{if(b.disabled)return;selected.push(b.dataset.word);b.disabled=true;$("sentence").textContent=selected.join(" ")});$("clear").onclick=()=>{selected=[];document.querySelectorAll(".word").forEach(b=>b.disabled=false);$("sentence").textContent="Your sentence will appear here. 句子會出現在這裡";$("feedback").textContent=""};$("check").onclick=()=>{let target=item.s.replace(/[.]/g,"");let ok=selected.join(" ")===target;$("feedback").textContent=ok?"🌟 Great sentence! 句子正確！":"Try again! 再試一次！";if(ok){state.points+=15;state.stars+=1;state.done++;save()}};$("next").onclick=()=>{index++;render()}}
 function listen(){let item=deck[index%deck.length];$("game").innerHTML=header("🔊 Listen & Choose｜聽力挑戰","Press Listen. Listen and choose the word. 按下播放，聽音選字。")+`<div class="question">🎧 What do you hear? 你聽到什麼？</div><div class="actionrow"><button class="secondary" id="speak">🔊 Listen 聽</button></div><div class="choices" style="margin-top:18px">${choices(item).map(v=>`<button class="choice" data-word="${v.w}">${v.e} ${v.w}</button>`).join("")}</div><div class="feedback" id="feedback"></div><div class="actionrow"><button class="primary" id="next" disabled>Next 下一題 ➜</button></div>`;$("speak").onclick=()=>{if("speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(item.w);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u)}else $("feedback").textContent="Audio is not available on this device."};bindAnswer(item);$("next").onclick=()=>{index++;render()}}
 function review(){$("game").innerHTML=`<h2>🎒 My Adventure｜學習進度</h2><p class="hint">You are a world explorer! 你是世界探險家！</p><div class="cardgrid"><div class="tile"><span class="emoji">⭐</span><h2>${state.stars}</h2>Stars 星星</div><div class="tile"><span class="emoji">🪙</span><h2>${state.points}</h2>Points 點數</div><div class="tile"><span class="emoji">📚</span><h2>${state.done}</h2>Correct answers 答對題數</div><div class="tile"><span class="emoji">🏅</span><h2>${state.stars>=20?"World Master":state.stars>=10?"Travel Hero":state.stars>=5?"Explorer":"New Explorer"}</h2>Badge 徽章</div></div><h2 style="margin-top:24px">🧭 Vocabulary Map｜單字地圖</h2><div class="cardgrid">${["Countries 國家","Food 食物","Daily Life 生活","Weather 天氣","Days 星期"].map(cat=>`<div class="tile"><b>${cat}</b><p>${vocab.filter(v=>v.cat===cat.split(" ")[0]).map(v=>v.e+" "+v.w+" / "+v.c).join("<br>")}</p></div>`).join("")}</div><p class="hint">Progress is saved locally on this device. 進度保存在本裝置，不需要登入。</p>`}
