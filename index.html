@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AROUND THE WORLD QUEST</title>
+<style>
+:root{--navy:#17345c;--blue:#4f8de8;--gold:#ffd45a;--mint:#70d6b2;--pink:#ff8ca8;--paper:#fffdf5}
+*{box-sizing:border-box}body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:linear-gradient(160deg,#dff4ff,#fff5d9 55%,#e8fff2);color:var(--navy)}
+header{padding:24px 18px;text-align:center;background:linear-gradient(120deg,#3d77d8,#6d58c9);color:white;position:relative;overflow:hidden}
+header:before{content:"✈️　🌍　☁️　🧳　✈️";font-size:30px;opacity:.22;position:absolute;inset:8px;letter-spacing:12px}
+header h1{position:relative;margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:1px;text-shadow:0 3px #244b94}header p{position:relative;margin:8px 0 0;font-size:17px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.topbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:white;border:2px solid #d5e5ff;border-radius:18px;padding:12px 16px;box-shadow:0 5px 0 #c4d9f5}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#fff4c6;border-radius:12px;padding:8px 12px;font-weight:bold}.stat:nth-child(2){background:#e2f8ed}.stat:nth-child(3){background:#fbe3ee}
+button{font:inherit;font-weight:bold;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;transition:transform .12s,filter .12s}button:hover{filter:brightness(1.04);transform:translateY(-2px)}button:focus-visible{outline:3px solid #17345c}
+.reset{background:#e9effa;color:#345}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.navbtn{background:white;color:var(--navy);border:2px solid #d4e5ff;box-shadow:0 4px 0 #c7d9f2;min-height:75px;font-size:16px}.navbtn.active{background:#ffdc6b;border-color:#f3bd35;box-shadow:0 4px 0 #dca728}
+.panel{background:rgba(255,255,255,.94);border:2px solid #d8e7ff;border-radius:22px;padding:20px;box-shadow:0 7px 0 #c8dcf5;min-height:340px}
+h2{margin:0 0 8px;font-size:25px}.hint{color:#527092;margin:0 0 18px;line-height:1.6}.question{font-size:clamp(22px,3vw,30px);font-weight:bold;text-align:center;margin:20px 0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.choice{background:#eaf3ff;border:2px solid #b9d4ff;color:#18345b;font-size:19px;min-height:64px}.choice.correct{background:#c9f5df;border-color:#51be8a}.choice.wrong{background:#ffe0e7;border-color:#ed819a}
+.feedback{text-align:center;font-size:20px;font-weight:bold;min-height:34px;margin:14px 0}.actionrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.primary{background:#4d83e5;color:white}.secondary{background:#ffe078;color:#533d00}.progress{height:12px;background:#e4edf8;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:linear-gradient(90deg,#62d5a5,#4d83e5);width:0;transition:width .3s}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.tile{background:#f2f8ff;border:2px solid #d4e5ff;border-radius:16px;padding:14px;text-align:center}.emoji{font-size:55px;display:block}.tile button{margin:5px;background:#ffdf73;color:#533d00;width:100%}
+.wordbank{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px}.word{background:#e7efff;border:2px solid #bad2ff;color:#18345b}.sentence{min-height:56px;border:2px dashed #b5c9e7;border-radius:14px;padding:10px;text-align:center;font-size:20px;margin:12px 0;background:#fbfdff}
+select{font:inherit;padding:10px;border-radius:10px;border:2px solid #c4d8f5}footer{text-align:center;color:#6782a1;padding:18px;font-size:13px}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:15px}.topbar{justify-content:center}header{padding:20px 10px}}
+</style>
+</head>
+<body>
+<header><h1>🌍 AROUND THE WORLD QUEST</h1><p>國小六年級英語闖關 · Semester 1</p></header>
+<div class="wrap">
+<div class="topbar"><div class="stats"><div class="stat">⭐ Stars: <span id="stars">0</span></div><div class="stat">🪙 Points: <span id="points">0</span></div><div class="stat">🏅 Badge: <span id="badge">New Explorer</span></div></div><button class="reset" id="reset">↻ Reset progress 重設</button></div>
+<nav id="nav">
+<button class="navbtn active" data-game="quiz">🗺️ Word Quiz<br>單字選擇</button>
+<button class="navbtn" data-game="match">🧩 Picture Match<br>看圖配對</button>
+<button class="navbtn" data-game="sentence">🧱 Sentence Builder<br>句子拼拼樂</button>
+<button class="navbtn" data-game="listen">🔊 Listen & Choose<br>聽力挑戰</button>
+<button class="navbtn" data-game="review">🎒 My Adventure<br>學習進度</button>
+</nav>
+<main class="panel" id="game"></main>
+</div><footer>🌈 Keep exploring! 加油，繼續闖關！ Progress is saved on this device. 進度會保存在這台裝置。</footer>
+<script>
+const vocab=[
+{w:"Australia",c:"澳洲",e:"🦘",s:"I am from Australia.",cat:"Countries"},
+{w:"the USA",c:"美國",e:"🗽",s:"I am from the USA.",cat:"Countries"},
+{w:"Brazil",c:"巴西",e:"⚽",s:"I am from Brazil.",cat:"Countries"},
+{w:"France",c:"法國",e:"🗼",s:"I am from France.",cat:"Countries"},
+{w:"Russia",c:"俄羅斯",e:"❄️",s:"I am from Russia.",cat:"Countries"},
+{w:"the Netherlands",c:"荷蘭",e:"🌷",s:"I am from the Netherlands.",cat:"Countries"},
+{w:"cold",c:"感冒",e:"🤧",s:"I have a cold.",cat:"Seeing a Doctor"},
+{w:"cough",c:"咳嗽",e:"😷",s:"I have a cough.",cat:"Seeing a Doctor"},
+{w:"fever",c:"發燒",e:"🌡️",s:"I have a fever.",cat:"Seeing a Doctor"},
+{w:"headache",c:"頭痛",e:"🤕",s:"I have a headache.",cat:"Seeing a Doctor"},
+{w:"stomachache",c:"肚子痛",e:"🤢",s:"I have a stomachache.",cat:"Seeing a Doctor"},
+{w:"toothache",c:"牙痛",e:"🦷",s:"I have a toothache.",cat:"Seeing a Doctor"},
+{w:"runny nose",c:"流鼻水",e:"🤧",s:"I have a runny nose.",cat:"Seeing a Doctor"},
+{w:"sore throat",c:"喉嚨痛",e:"🗣️",s:"I have a sore throat.",cat:"Seeing a Doctor"},
+{w:"pizza",c:"披薩",e:"🍕",s:"I like pizza.",cat:"Food"},
+{w:"rice",c:"飯",e:"🍚",s:"I like rice.",cat:"Food"},
+{w:"soup",c:"湯",e:"🍲",s:"I like soup.",cat:"Food"},
+{w:"steak",c:"牛排",e:"🥩",s:"I like steak.",cat:"Food"},
+{w:"dumplings",c:"水餃",e:"🥟",s:"I like dumplings.",cat:"Food"},
+{w:"noodles",c:"麵",e:"🍜",s:"I like noodles.",cat:"Food"},
+{w:"sandwiches",c:"三明治",e:"🥪",s:"I like sandwiches.",cat:"Food"},
+{w:"French fries",c:"薯條",e:"🍟",s:"I like French fries.",cat:"Food"},
+{w:"get up",c:"起床",e:"⏰",s:"I get up.",cat:"Daily Routine"},
+{w:"have breakfast",c:"吃早餐",e:"🥣",s:"I have breakfast.",cat:"Daily Routine"},
+{w:"go to school",c:"去上學",e:"🏫",s:"I go to school.",cat:"Daily Routine"},
+{w:"go home",c:"回家",e:"🏠",s:"I go home.",cat:"Daily Routine"},
+{w:"have dinner",c:"吃晚餐",e:"🍽️",s:"I have dinner.",cat:"Daily Routine"},
+{w:"do my homework",c:"做作業",e:"📚",s:"I do my homework.",cat:"Daily Routine"}
+];
+let state=JSON.parse(localStorage.getItem("worldQuest6")||'{"points":0,"stars":0,"done":0}');
+let game="quiz",index=0,deck=[],answer=null,selected=[];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("worldQuest6",JSON.stringify(state));updateStats()}
+function updateStats(){$("points").textContent=state.points;$("stars").textContent=state.stars;$("badge").textContent=state.stars>=20?"World Master":state.stars>=10?"Travel Hero":state.stars>=5?"Explorer":"New Explorer"}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function setup(){deck=shuffle(vocab);index=0;selected=[];render()}
+function nav(){document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.game===game))}
+function render(){nav();if(game==="quiz")quiz();if(game==="match")match();if(game==="sentence")sentence();if(game==="listen")listen();if(game==="review")review()}
+function header(title,desc){return `<h2>${title}</h2><p class="hint">${desc}</p><div class="progress"><div style="width:${Math.min(100,index/deck.length*100)}%"></div></div>`}
+function choices(item){return shuffle([item,...shuffle(vocab.filter(v=>v.w!==item.w)).slice(0,3)])}
+function quiz(){let item=deck[index%deck.length];$("game").innerHTML=header("🗺️ Word Quiz｜單字選擇","Choose the correct word. 選出正確的英文單字。")+`<div class="question">${item.e}　${item.c}</div><div class="choices">${choices(item).map(v=>`<button class="choice" data-word="${v.w}">${v.w}</button>`).join("")}</div><div class="feedback" id="feedback"></div><div class="actionrow"><button class="primary" id="next" disabled>Next 下一題 ➜</button></div>`;bindAnswer(item);$("next").onclick=()=>{index++;render()}}
+function bindAnswer(item){document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{if(answer!==null)return;answer=b.dataset.word;let ok=answer===item.w;$("feedback").textContent=ok?"🎉 Correct! 答對了！":"💡 Try again! 正確答案："+item.w; b.classList.add(ok?"correct":"wrong");if(ok){state.points+=10;state.stars+=1;state.done+=1;save()}$("next").disabled=false;document.querySelectorAll(".choice").forEach(x=>x.disabled=true);answer=null})}
+function match(){let items=deck.slice(index%deck.length,index%deck.length+4);if(items.length<4)items=shuffle(vocab).slice(0,4);$("game").innerHTML=header("🧩 Picture Match｜看圖配對","Match the picture with the English word. 看圖選出英文。")+`<div class="cardgrid">${items.map(v=>`<div class="tile"><span class="emoji">${v.e}</span><div>${v.c}</div><button class="choice" data-word="${v.w}">Choose 選擇</button><div class="small">${v.w}</div></div>`).join("")}</div><div class="feedback" id="feedback">Find the word! 找找看！</div><div class="actionrow"><button class="primary" id="next">Next set 下一組 ➜</button></div>`;document.querySelectorAll(".tile button").forEach(b=>b.onclick=()=>{let t=b.closest(".tile"),w=b.dataset.word;if(t.dataset.checked)return;t.dataset.checked="yes";b.disabled=true;b.textContent=w===t.querySelector(".small").textContent?"⭐ Correct!":"Try again";if(w===t.querySelector(".small").textContent){state.points+=10;state.stars++;state.done++;save()}else b.classList.add("wrong")});$("next").onclick=()=>{index+=4;render()}}
+function sentence(){let item=deck[index%deck.length];let words=shuffle(item.s.replace(/[.]/g,"").split(" "));selected=[];$("game").innerHTML=header("🧱 Sentence Builder｜句子拼拼樂","Tap the words in order. 按順序點選單字，組成句子。")+`<div class="question">${item.e}　${item.c}</div><div class="sentence" id="sentence">Your sentence will appear here. 句子會出現在這裡</div><div class="wordbank">${words.map((w,i)=>`<button class="word" data-i="${i}" data-word="${w}">${w}</button>`).join("")}</div><div class="feedback" id="feedback"></div><div class="actionrow"><button class="secondary" id="clear">Clear 清除</button><button class="primary" id="check">Check 檢查</button><button class="primary" id="next">Next 下一題 ➜</button></div>`;document.querySelectorAll(".word").forEach(b=>b.onclick=()=>{if(b.disabled)return;selected.push(b.dataset.word);b.disabled=true;$("sentence").textContent=selected.join(" ")});$("clear").onclick=()=>{selected=[];document.querySelectorAll(".word").forEach(b=>b.disabled=false);$("sentence").textContent="Your sentence will appear here. 句子會出現在這裡";$("feedback").textContent=""};$("check").onclick=()=>{let target=item.s.replace(/[.]/g,"");let ok=selected.join(" ")===target;$("feedback").textContent=ok?"🌟 Great sentence! 句子正確！":"Try again! 再試一次！";if(ok){state.points+=15;state.stars+=1;state.done++;save()}};$("next").onclick=()=>{index++;render()}}
+function listen(){let item=deck[index%deck.length];$("game").innerHTML=header("🔊 Listen & Choose｜聽力挑戰","Press Listen. Listen and choose the word. 按下播放，聽音選字。")+`<div class="question">🎧 What do you hear? 你聽到什麼？</div><div class="actionrow"><button class="secondary" id="speak">🔊 Listen 聽</button></div><div class="choices" style="margin-top:18px">${choices(item).map(v=>`<button class="choice" data-word="${v.w}">${v.e} ${v.w}</button>`).join("")}</div><div class="feedback" id="feedback"></div><div class="actionrow"><button class="primary" id="next" disabled>Next 下一題 ➜</button></div>`;$("speak").onclick=()=>{if("speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(item.w);u.lang="en-US";u.rate=.78;speechSynthesis.speak(u)}else $("feedback").textContent="Audio is not available on this device."};bindAnswer(item);$("next").onclick=()=>{index++;render()}}
+function review(){$("game").innerHTML=`<h2>🎒 My Adventure｜學習進度</h2><p class="hint">You are a world explorer! 你是世界探險家！</p><div class="cardgrid"><div class="tile"><span class="emoji">⭐</span><h2>${state.stars}</h2>Stars 星星</div><div class="tile"><span class="emoji">🪙</span><h2>${state.points}</h2>Points 點數</div><div class="tile"><span class="emoji">📚</span><h2>${state.done}</h2>Correct answers 答對題數</div><div class="tile"><span class="emoji">🏅</span><h2>${state.stars>=20?"World Master":state.stars>=10?"Travel Hero":state.stars>=5?"Explorer":"New Explorer"}</h2>Badge 徽章</div></div><h2 style="margin-top:24px">🧭 Vocabulary Map｜單字地圖</h2><div class="cardgrid">${["Countries 國家","Food 食物","Daily Life 生活","Weather 天氣","Days 星期"].map(cat=>`<div class="tile"><b>${cat}</b><p>${vocab.filter(v=>v.cat===cat.split(" ")[0]).map(v=>v.e+" "+v.w+" / "+v.c).join("<br>")}</p></div>`).join("")}</div><p class="hint">Progress is saved locally on this device. 進度保存在本裝置，不需要登入。</p>`}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{game=b.dataset.game;index=0;answer=null;render()});
+$("reset").onclick=()=>{if(confirm("Reset all progress? 要重設所有進度嗎？")){state={points:0,stars:0,done:0};save();setup()}};
+setup();updateStats();
+</script>
+</body></html>
